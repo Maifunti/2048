@@ -3,3 +3,4 @@ coverage/
 .byebug_history
 config.yml
 /.junie
+tmp/**
