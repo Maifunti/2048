@@ -5,7 +5,8 @@ module Twenty48
     class BasicDisplay
       DIRECTIONS = {
         'UP' => '↑', 'DOWN' => '↓', 'LEFT' => '←', 'RIGHT' => '→',
-        'W' => '↑', 'S' => '↓', 'A' => '←', 'D' => '→'
+        'W' => '↑', 'S' => '↓', 'A' => '←', 'D' => '→',
+        'UNDO' => 'U', 'NEW' => 'N', 'NEW BOARD' => 'N', 'HELP' => 'H', 'QUIT' => 'Q'
       }.freeze
 
       def initialize(input = $stdin, output = $stdout)
@@ -25,14 +26,10 @@ module Twenty48
           break unless line
 
           command = line.strip.upcase
-          if command == 'H'
-            @output.puts 'Hints are not available in basic mode.'
-            render
-            next
-          end
 
           result = @controller.process(UserInput.command(DIRECTIONS.fetch(command, command)))
           @output.puts result.formatted_message unless result.success
+          @output.puts Twenty48::APP_USAGE if !result.success && result.message == 'Unknown command'
           render
           break if result.exiting?
         end

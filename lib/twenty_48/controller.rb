@@ -342,6 +342,7 @@ module Twenty48
 
     def new_board
       board_state.clear
+      history.clear
 
       initial_cell_count = rand(TOTAL_CELL_COUNT)
       cell_count = 0
@@ -353,10 +354,12 @@ module Twenty48
           cell_count += 1
         end
       end
+      detect_end_game
     end
 
     def undo
       self.board_state = history.pop if history.length > 0
+      detect_end_game
     end
 
     def generate_new_cell

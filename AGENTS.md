@@ -16,8 +16,9 @@ The project uses Zeitwerk for autoloading.
   display, or use `--ncurses` for the curses display. Curses requires its native
   library and a suitable terminal.
 - For non-interactive use, run `printf 'left\nup\nq\n' | bundle exec ruby bin/twenty-48 --basic`.
-  Basic mode accepts direction words, WASD, and arrow characters, plus `u`, `n`,
-  and `q`; it exits at EOF and does not provide AI hints.
+  Basic mode accepts direction words, WASD, and arrow characters, plus `undo`,
+  `new board`, `help`, and `quit` (or `u`, `n`, `h`, `q`); it exits at EOF and
+  does not provide AI hints.
 - AI hints use the Kimi client and require `MOONSHOT_AI_API_KEY` for live use.
   Do not commit credentials.
 
