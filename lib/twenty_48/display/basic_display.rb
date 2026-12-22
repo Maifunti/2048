@@ -6,7 +6,7 @@ module Twenty48
       DIRECTIONS = {
         'UP' => '↑', 'DOWN' => '↓', 'LEFT' => '←', 'RIGHT' => '→',
         'W' => '↑', 'S' => '↓', 'A' => '←', 'D' => '→',
-        'UNDO' => 'U', 'NEW' => 'N', 'NEW BOARD' => 'N', 'HELP' => 'H', 'QUIT' => 'Q'
+        'UNDO' => 'U', 'NEW' => 'N', 'NEW BOARD' => 'N', 'HINT' => 'H', 'QUIT' => 'Q'
       }.freeze
 
       def initialize(input = $stdin, output = $stdout)

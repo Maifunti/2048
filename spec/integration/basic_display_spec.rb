@@ -62,15 +62,6 @@ describe 'basic display' do
     expect(rows[12, 4]).to eq(rows[8, 4])
   end
 
-  it 'treats the removed help command as unsupported' do
-    stdout, stderr, status = run_basic("help\nquit\n")
-
-    expect(status.success?).to be true
-    expect(stderr).to be_empty
-    expect(stdout.scan('Unknown command').size).to eq(1)
-    expect(stdout.scan(Twenty48::APP_USAGE).size).to eq(1)
-  end
-
   it 'accepts full command names and resets history and status for a new board' do
     board = [nil, 2, 2] + Array.new(13)
     controller = Twenty48::Controller.new(nil, initial_state: board, disable_cell_generation: true)

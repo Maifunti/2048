@@ -43,7 +43,7 @@ Provided as a fallback if facing compatibility issues using libncurses
 ## 3. twenty-48 --basic
 Plain text mode accepts one command per line and works with redirected input and output.
 Use `up`, `down`, `left`, `right` (or `w`, `s`, `a`, `d`, or `↑`, `↓`, `←`, `→`),
-`undo` (`u`), `new board` (`n`), `help` (`h`), and `quit` (`q`). End of input
+`undo` (`u`), `new board` (`n`), `hint` (`h`), and `quit` (`q`). End of input
 also exits. AI hints are not available in this mode.
 
 Example: `printf 'left\nup\nq\n' | bundle exec ruby bin/twenty-48 --basic`
