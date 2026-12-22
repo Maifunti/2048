@@ -35,6 +35,7 @@ module Twenty48
     →               Right
     U <⏎>           Undo
     N <⏎>           New
+    H <⏎>           Get a hint for the next best move
     Q <⏎>           Quit
 
   QUOTE
