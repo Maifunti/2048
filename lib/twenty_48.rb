@@ -58,6 +58,9 @@ module Twenty48
     when '--tty-cursor', nil
       require_relative 'twenty_48/display/t_t_y_display_adapter.rb'
       App.run(Display::TTYDisplayAdapter.new)
+    when '--basic'
+      require_relative 'twenty_48/display/basic_display.rb'
+      Display::BasicDisplay.new.run
     else
       puts COMMAND_LINE_USAGE
     end

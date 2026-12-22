@@ -1,0 +1,52 @@
+# frozen_string_literal: true
+
+module Twenty48
+  module Display
+    class BasicDisplay
+      DIRECTIONS = {
+        'UP' => '↑', 'DOWN' => '↓', 'LEFT' => '←', 'RIGHT' => '→',
+        'W' => '↑', 'S' => '↓', 'A' => '←', 'D' => '→'
+      }.freeze
+
+      def initialize(input = $stdin, output = $stdout)
+        @input = input
+        @output = output
+        @controller = Controller.new(self)
+      end
+
+      def run
+        render
+        loop do
+          if @input.tty?
+            @output.print PROMPT
+            @output.flush
+          end
+          line = @input.gets
+          break unless line
+
+          command = line.strip.upcase
+          if command == 'H'
+            @output.puts 'Hints are not available in basic mode.'
+            render
+            next
+          end
+
+          result = @controller.process(UserInput.command(DIRECTIONS.fetch(command, command)))
+          @output.puts result.formatted_message unless result.success
+          render
+          break if result.exiting?
+        end
+      end
+
+      private
+
+      def render
+        @output.puts "Status: #{@controller.status}"
+        Array.new(BOARD_CELL_X_COUNT * BOARD_CELL_Y_COUNT) { |i| @controller.board_state[i] }
+             .each_slice(BOARD_CELL_X_COUNT) do |row|
+          @output.puts "| #{row.map { |cell| (cell || '.').to_s.rjust(4) }.join(' | ')} |"
+        end
+      end
+    end
+  end
+end

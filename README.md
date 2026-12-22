@@ -21,10 +21,10 @@ Files of interest:
 - run app `bundle exec bin/twenty_48 --ncurses`
 
 # Advance Options
-2048 can be run with 2 different display "drivers"
+2048 can be run with 3 different display "drivers"
 * `bundle exec bin/twenty_48 --ncurses` * default
 * `bundle exec bin/twenty_48 --tty-cursor`
-* `bundle exec bin/twenty_48 
+* `bundle exec bin/twenty-48 --basic`
 
 ## 1. twenty_48 --ncurses  
 #### Interactive terminal application using curses gem / libncursesw5-dev. 
@@ -39,6 +39,14 @@ Windows users can install MinGW. This should have already been installed along w
 ## 2. twenty_48 --tty-cursor 
 #### Simple REPL 
 Provided as a fallback if facing compatibility issues using libncurses
+
+## 3. twenty-48 --basic
+Plain text mode accepts one command per line and works with redirected input and output.
+Use `up`, `down`, `left`, `right` (or `w`, `s`, `a`, `d`, or `↑`, `↓`, `←`, `→`), `u` to undo,
+`n` for a new game, and `q` to quit. End of input also exits. AI hints are not
+available in this mode.
+
+Example: `printf 'left\nup\nq\n' | bundle exec ruby bin/twenty-48 --basic`
 
 # Common Requirements
 * MRI ruby 3.4.6 (other versions might work, but this version has been tested)
