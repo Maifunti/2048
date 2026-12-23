@@ -350,7 +350,7 @@ module Twenty48
       while cell_count <= initial_cell_count
         random_index = rand TOTAL_CELL_COUNT
         if board_state[random_index].nil?
-          board_state[random_index] = 2
+          board_state[random_index] = [2, 4].sample
           cell_count += 1
         end
       end
