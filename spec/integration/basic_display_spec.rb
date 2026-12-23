@@ -10,6 +10,27 @@ describe 'basic display' do
     Open3.capture3('bundle', 'exec', 'ruby', 'bin/twenty-48', '--basic', stdin_data: input)
   end
 
+  def stub_hint_client(&behavior)
+    Class.new do
+      define_singleton_method(:create) do |system, user, update:, complete:, error:|
+        behavior.call(system, user, update, complete, error)
+      end
+    end
+  end
+
+  def run_with_hint_client(input, client_class)
+    output = StringIO.new
+    board = [nil, 2, 2] + Array.new(13)
+    controller = nil
+    allow(Twenty48::Controller).to receive(:new).and_wrap_original do |original, listener|
+      controller = original.call(listener, initial_state: board, disable_cell_generation: true,
+                                 ai_client_klass: client_class)
+    end
+
+    Twenty48::Display::BasicDisplay.new(StringIO.new(input), output).run
+    [output.string, controller]
+  end
+
   it 'prints the initial board and exits at EOF without terminal control sequences' do
     stdout, stderr, status = run_basic('')
 
@@ -87,6 +108,75 @@ describe 'basic display' do
     Twenty48::Display::BasicDisplay.new(StringIO.new("left\nu\nleft\nn\n"), output).run
 
     expect(output.string.scan(/^Status: (.*)$/).flatten).to eq(%w[PLAYING VICTORY PLAYING VICTORY PLAYING])
+  end
+
+  it 'prints a streamed hint before processing subsequent commands' do
+    client = stub_hint_client do |_system, _user, update, complete, _error|
+      Thread.new do
+        sleep 0.02
+        update.call('RIGHT')
+        complete.call
+      end
+    end
+
+    output, controller = run_with_hint_client("h\nleft\nq\n", client)
+
+    expect(output).to include('RIGHT')
+    expect(output).to include("|    4 |    . |    . |    . |\n")
+    expect(controller.loading_hint?).to be false
+  end
+
+  it 'prints a hint when the client completes synchronously' do
+    client = stub_hint_client do |_system, _user, update, complete, _error|
+      update.call('UP')
+      complete.call
+    end
+
+    output, controller = run_with_hint_client("h\nq\n", client)
+
+    expect(output).to include('UP')
+    expect(controller.hint).to eq('UP')
+    expect(controller.loading_hint?).to be false
+  end
+
+  it 'prints synchronous hint errors and continues processing input' do
+    client = stub_hint_client do |_system, _user, _update, _complete, error|
+      error.call('service unavailable')
+    end
+
+    output, controller = run_with_hint_client("h\nleft\n", client)
+
+    expect(output).to include('Error fetching data')
+    expect(output).to include('service unavailable')
+    expect(output).to include("|    4 |    . |    . |    . |\n")
+    expect(controller.loading_hint?).to be false
+  end
+
+  it 'prints asynchronous hint errors before processing subsequent commands' do
+    client = stub_hint_client do |_system, _user, _update, _complete, error|
+      Thread.new do
+        sleep 0.02
+        error.call('connection lost')
+      end
+    end
+
+    output, controller = run_with_hint_client("h\nleft\n", client)
+
+    expect(output).to include('connection lost')
+    expect(output).to include("|    4 |    . |    . |    . |\n")
+    expect(controller.loading_hint?).to be false
+  end
+
+  it 'prints client exceptions as hint errors and exits cleanly at EOF' do
+    client = stub_hint_client do |_system, _user, _update, _complete, _error|
+      raise 'client failed'
+    end
+
+    output, controller = run_with_hint_client("h\n", client)
+
+    expect(output).to include('Error fetching data')
+    expect(output).to include('client failed')
+    expect(controller.loading_hint?).to be false
   end
 
   { 'w' => 1, 'up' => 1, 'a' => 4, 'left' => 4,

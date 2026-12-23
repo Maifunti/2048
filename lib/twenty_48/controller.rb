@@ -95,7 +95,7 @@ module Twenty48
 
     def on_hint_fetch_error(completed_hint)
       self.hint = completed_hint
-      ai_engine&.abort
+      self.ai_engine = nil
       listener.invalidate
     end
 
@@ -146,7 +146,9 @@ module Twenty48
       when 'N'
         new_board
       when 'H'
-        self.ai_engine = AiEngine.fetch board_state, self
+        self.hint = nil
+        self.ai_engine = AiEngine.new(board_state, self, ai_client_klass)
+        ai_engine.fetch
       when 'Q'
         # App will exit
       else

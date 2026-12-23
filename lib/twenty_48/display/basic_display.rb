@@ -12,7 +12,13 @@ module Twenty48
       def initialize(input = $stdin, output = $stdout)
         @input = input
         @output = output
+        @hint_mutex = Mutex.new
+        @hint_condition = ConditionVariable.new
         @controller = Controller.new(self)
+      end
+
+      def invalidate
+        @hint_mutex.synchronize { @hint_condition.broadcast }
       end
 
       def run
@@ -28,14 +34,27 @@ module Twenty48
           command = line.strip.upcase
 
           result = @controller.process(UserInput.command(DIRECTIONS.fetch(command, command)))
+          if command == 'H'
+            wait_for_hint
+            @output.puts @controller.hint if @controller.hint
+          end
+
           @output.puts result.formatted_message unless result.success
           @output.puts Twenty48::APP_USAGE if !result.success && result.message == 'Unknown command'
+          @output.print "\n"
           render
+
           break if result.exiting?
         end
       end
 
       private
+
+      def wait_for_hint
+        @hint_mutex.synchronize do
+          @hint_condition.wait(@hint_mutex) while @controller.loading_hint?
+        end
+      end
 
       def render
         @output.puts "Status: #{@controller.status}"

@@ -25,36 +25,42 @@ module Twenty48
       self.hint = ''
 
       on_update = lambda do |updated_hint|
-        return if @aborted
+        return if @aborted || @finished
 
         self.hint = updated_hint
         callback.on_hint_fetch_update hint
       end
 
       on_error = lambda do |error|
-        return if @aborted
+        return if @aborted || @finished
 
         self.hint << "\n\nError fetching data\n\n"
-        self.hint << error
+        self.hint << error.to_s
+        @finished = true
         callback.on_hint_fetch_error hint
       end
 
       on_complete = lambda do
-        return if @aborted
+        return if @aborted || @finished
 
+        @finished = true
         callback.on_hint_fetch_complete hint
       end
 
       self.client = client.create system, USER, update: on_update, complete: on_complete, error: on_error
     rescue => e
+      return if @aborted || @finished
+
       @aborted = true
+      @finished = true
       self.hint << "\n\nError fetching data\n\n"
-      callback.on_hint_fetch_error(e)
+      self.hint << e.message
+      callback.on_hint_fetch_error(hint)
     end
 
     def abort
-      self.client&.close
       @aborted = true
+      self.client&.close
       self.hint << "\n\n\nABORTED\n\n"
     end
   end

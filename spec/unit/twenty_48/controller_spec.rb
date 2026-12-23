@@ -1133,6 +1133,43 @@ describe Twenty48::Controller do
 
     subject { controller.process Twenty48::UserInput.command('H') }
 
+    it 'uses the configured client and handles synchronous completion' do
+      client = double
+      expect(client).to receive(:create) do |system, user, update:, complete:, error:|
+        expect(system).to include('2,4,8,8')
+        expect(user).to eq(Twenty48::AiEngine::USER)
+        update.call('UP')
+        complete.call
+        nil
+      end
+      controller.ai_client_klass = client
+
+      subject
+
+      expect(controller.loading_hint?).to be false
+      expect(controller.hint).to eq('UP')
+    end
+
+    it 'ignores callbacks that arrive after aborting a fetch' do
+      callbacks = {}
+      client = double(close: nil)
+      allow(client).to receive(:create) do |_system, _user, update:, complete:, error:|
+        callbacks = { update: update, complete: complete, error: error }
+        client
+      end
+      callback = double
+      engine = Twenty48::AiEngine.new(board_state, callback, client)
+      engine.fetch
+
+      expect(callback).not_to receive(:on_hint_fetch_update)
+      expect(callback).not_to receive(:on_hint_fetch_complete)
+      expect(callback).not_to receive(:on_hint_fetch_error)
+      engine.abort
+      callbacks[:update].call('LATE')
+      callbacks[:complete].call
+      callbacks[:error].call('late error')
+    end
+
     skip 'fetches hint', :vcr do
       subject
       expect(controller.show_hint?).to be_truthy
