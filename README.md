@@ -10,7 +10,7 @@ Files of interest:
 
 # Simple setup using docker
 ```
-  docker build -t yakubu-lamay-2048 .
+  docker build --build-arg RUBY_VERSION="$(cat .ruby-version)" -t yakubu-lamay-2048 .
   docker run --rm -it -e MOONSHOT_AI_API_KEY yakubu-lamay-2048
 ```
 
@@ -49,7 +49,7 @@ also exits. AI hints are not available in this mode.
 Example: `printf 'left\nup\nq\n' | bundle exec ruby bin/twenty-48 --basic`
 
 # Common Requirements
-* MRI ruby 3.4.6 (other versions might work, but this version has been tested)
+* MRI Ruby version specified in `.ruby-version` (currently 3.4.13)
 * linux based os. Tested on native Ubuntu and Windows Subsystem for Linux Ubuntu. ANSI compatible terminal 
 * Win console / Powershell support is limited.   
 

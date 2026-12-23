@@ -1,4 +1,5 @@
-FROM ruby:3.4.6
+ARG RUBY_VERSION
+FROM ruby:${RUBY_VERSION}
 
 RUN mkdir -p /twenty_48/lib/twenty_48
 WORKDIR /twenty_48
