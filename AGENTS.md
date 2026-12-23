@@ -6,21 +6,30 @@ This is a Ruby terminal implementation of 2048. `bin/twenty-48` calls
 `Twenty48.launch` in `lib/twenty_48.rb`. Game state and commands live in
 `lib/twenty_48/controller.rb`; display adapters are in
 `lib/twenty_48/display/`, and interactive views are in `lib/twenty_48/view/`.
-The project uses Zeitwerk for autoloading.
 
 ## Setup and execution
 
-- Install dependencies with `bundle install`. The README lists Ruby 3.4.6 as
-  tested; the gemspec specifies `~> 3.1`.
+- Install dependencies with `bundle install`
 - Run `bundle exec ruby bin/twenty-48 --tty-cursor` for the default interactive
   display, or use `--ncurses` for the curses display. Curses requires its native
   library and a suitable terminal.
+- Interactive displays use a `55×36` canvas and show a resize message when the
+  adapter-reported terminal width is `55` or less, or height is `36` or less
+  (so the reported dimensions must be at least `56×37`).
+- In interactive mode, arrow keys move immediately when the command prompt is
+  empty; enter `u`, `n`, `h`, or `q` and press Enter for undo, new board, hint,
+  or quit. Escape cancels an active hint fetch or dismisses its displayed text.
 - For non-interactive use, run `printf 'left\nup\nq\n' | bundle exec ruby bin/twenty-48 --basic`.
-  Basic mode accepts direction words, WASD, and arrow characters, plus `undo`,
-  `new board`, `hint`, and `quit` (or `u`, `n`, `h`, `q`); it exits at EOF and
-  does not provide AI hints.
-- AI hints use the Kimi client and require `MOONSHOT_AI_API_KEY` for live use.
-  Do not commit credentials.
+  Basic mode reads one command per line and accepts direction words, WASD,
+  arrow characters, `undo` (`u`), `new board` (`n`), `hint` (`h`), and `quit`
+  (`q`). It exits at EOF; its prompt is printed only when input is a terminal.
+  `hint` is recognized but is not functional in Basic mode: its display does not
+  implement the callbacks required by the AI hint flow.
+- AI hints stream through the Kimi client. Export `MOONSHOT_AI_API_KEY` before
+  launching the app; the client builds its authorization header when loaded.
+  While a hint is loading, game commands are ignored; Escape aborts the fetch.
+  Hints are model suggestions, not guaranteed optimal moves. Do not commit
+  credentials or make live API calls from tests.
 
 
 ## Tests and changes
@@ -33,7 +42,8 @@ The project uses Zeitwerk for autoloading.
   and `disable_cell_generation: true`. `spec/spec_helper.rb` configures VCR and
   WebMock with cassettes in `fixtures/vcr_cassettes`; avoid live API calls in tests.
 - Terminal display tests can depend on terminal capabilities and curses
-  availability. Keep basic mode compatible with piped input and output.
+  availability. Keep basic mode compatible with piped input and output, and
+  account for its line-oriented input and unsupported hint callbacks.
 
 ## Where the rest of the context lives
 
