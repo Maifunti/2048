@@ -22,7 +22,7 @@ Gem::Specification.new do |spec|
   spec.executables = ['twenty_48']
   spec.require_paths = ["lib"]
 
-  spec.required_ruby_version = '~> 3.1'
+  spec.required_ruby_version = '~> 3'
 
   # this dependency is optional
   spec.add_dependency('tty-cursor', '~> 0.7')
